@@ -1422,4 +1422,108 @@
     }
 
     initEarthGlobe();
+
+    // ===== CERTIFICATIONS HORIZONTAL SCROLL =====
+    (function initCertsStrip() {
+        const rail = document.querySelector(".certs-rail");
+        const strip = document.querySelector(".certs-strip");
+        if (!rail || !strip) return;
+
+        const meta = rail.querySelector("[data-certs-meta]");
+        const prevBtn = rail.querySelector("[data-certs-prev]");
+        const nextBtn = rail.querySelector("[data-certs-next]");
+        const progress = rail.querySelector("[data-certs-progress]");
+
+        const getStep = () => Math.max(180, Math.floor(strip.clientWidth * 0.7));
+
+        const updateEdges = () => {
+            const maxScroll = Math.max(strip.scrollWidth - strip.clientWidth, 0);
+            const hasOverflow = maxScroll > 4;
+            const atStart = strip.scrollLeft <= 2;
+            const atEnd = !hasOverflow || strip.scrollLeft >= maxScroll - 2;
+            const ratio = hasOverflow ? Math.min(strip.scrollLeft / maxScroll, 1) : 0;
+            const thumbRatio = hasOverflow
+                ? Math.min(strip.clientWidth / strip.scrollWidth, 0.9)
+                : 1;
+
+            strip.classList.toggle("is-at-start", atStart);
+            strip.classList.toggle("is-at-end", atEnd);
+            rail.classList.toggle("has-overflow", hasOverflow);
+            rail.classList.toggle("is-at-start", atStart);
+            rail.classList.toggle("is-at-end", atEnd);
+
+            if (meta) meta.hidden = !hasOverflow;
+            if (prevBtn) prevBtn.disabled = atStart || !hasOverflow;
+            if (nextBtn) nextBtn.disabled = atEnd || !hasOverflow;
+            if (progress) {
+                progress.style.width = `${Math.max(thumbRatio * 100, 18)}%`;
+                progress.style.transform = `translateX(${ratio * ((1 / thumbRatio) - 1) * 100}%)`;
+            }
+        };
+
+        const scrollByStep = (direction) => {
+            strip.scrollBy({ left: direction * getStep(), behavior: "smooth" });
+        };
+
+        updateEdges();
+        strip.addEventListener("scroll", updateEdges, { passive: true });
+        window.addEventListener("resize", updateEdges);
+        if ("ResizeObserver" in window) {
+            new ResizeObserver(updateEdges).observe(strip);
+        }
+
+        prevBtn?.addEventListener("click", () => scrollByStep(-1));
+        nextBtn?.addEventListener("click", () => scrollByStep(1));
+
+        let dragging = false;
+        let moved = false;
+        let startX = 0;
+        let startScroll = 0;
+        let suppressClick = false;
+
+        const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            strip.classList.remove("is-dragging");
+            if (moved) suppressClick = true;
+        };
+
+        strip.addEventListener("pointerdown", (event) => {
+            if (event.pointerType === "touch" || event.button !== 0) return;
+            dragging = true;
+            moved = false;
+            startX = event.clientX;
+            startScroll = strip.scrollLeft;
+            strip.classList.add("is-dragging");
+            strip.setPointerCapture?.(event.pointerId);
+        });
+
+        strip.addEventListener("pointermove", (event) => {
+            if (!dragging) return;
+            const delta = event.clientX - startX;
+            if (Math.abs(delta) > 4) moved = true;
+            strip.scrollLeft = startScroll - delta;
+        });
+
+        strip.addEventListener("pointerup", endDrag);
+        strip.addEventListener("pointercancel", endDrag);
+        strip.addEventListener("pointerleave", endDrag);
+
+        strip.addEventListener("click", (event) => {
+            if (!suppressClick) return;
+            event.preventDefault();
+            event.stopPropagation();
+            suppressClick = false;
+        }, true);
+
+        strip.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowRight") {
+                event.preventDefault();
+                scrollByStep(1);
+            } else if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                scrollByStep(-1);
+            }
+        });
+    })();
 })();

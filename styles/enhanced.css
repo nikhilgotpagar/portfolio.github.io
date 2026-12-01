@@ -802,6 +802,7 @@ section.active {
 .cert-chip:nth-child(4) { animation-delay: 0.25s; }
 .cert-chip:nth-child(5) { animation-delay: 0.3s; }
 .cert-chip:nth-child(6) { animation-delay: 0.35s; }
+.cert-chip:nth-child(7) { animation-delay: 0.4s; }
 
 /* Enhanced section title animations */
 .main-title h2 {
