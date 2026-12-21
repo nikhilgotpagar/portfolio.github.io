@@ -172,7 +172,7 @@ body.light-mode::before {
 .home-architecture__panel {
   position: absolute;
   top: 0;
-  right: 0;
+  right: -2.5rem;
   z-index: 4;
   width: 16.5rem;
   min-height: 4.4rem;
