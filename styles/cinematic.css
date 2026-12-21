@@ -489,8 +489,8 @@ body.light-mode::before {
 }
 
 .home-architecture__consumers {
-  top: 128px !important;
-  left: 76% !important;
+  top: 112px !important;
+  left: 73% !important;
 }
 
 .home-architecture__node[data-system="client"] {
@@ -538,7 +538,7 @@ body.light-mode::before {
   }
 
   .home-architecture__consumers {
-    top: 104px !important;
+    top: 92px !important;
   }
 
   .home-architecture__flow-label {
