@@ -155,14 +155,14 @@ body.light-mode::before {
     0 0 24px color-mix(in srgb, var(--home-cyan) 16%, transparent);
 }
 
-/* ===== Architecture node detail panel ===== */
+/* ===== Architecture: readable nodes + fixed detail panel ===== */
 .home-architecture__heading {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.45rem 0.85rem;
-  min-height: 2.4rem;
+  justify-content: center;
+  min-height: 3.1rem;
+  padding: 0 17.5rem 0.35rem 0;
 }
 
 .home-architecture__heading .home-architecture__label {
@@ -170,19 +170,20 @@ body.light-mode::before {
 }
 
 .home-architecture__panel {
-  position: relative;
-  z-index: 2;
-  flex: 1 1 200px;
-  max-width: 300px;
-  margin-left: auto;
-  padding: 0.45rem 0.7rem;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  width: 16.5rem;
+  min-height: 4.4rem;
+  padding: 0.55rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--home-cyan) 28%, transparent);
   border-radius: 12px;
   background:
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--home-glass) 92%, transparent),
-      color-mix(in srgb, var(--home-panel) 88%, transparent)
+      color-mix(in srgb, var(--home-glass) 94%, transparent),
+      color-mix(in srgb, var(--home-panel) 90%, transparent)
     );
   backdrop-filter: blur(14px) saturate(1.15);
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
@@ -190,24 +191,24 @@ body.light-mode::before {
     inset 0 1px 0 color-mix(in srgb, #ffffff 8%, transparent),
     0 8px 22px rgba(0, 0, 0, 0.18);
   transition: border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .home-architecture__panel[data-empty="false"] {
   opacity: 1;
-  border-color: color-mix(in srgb, var(--home-cyan) 48%, transparent);
+  border-color: color-mix(in srgb, var(--home-cyan) 52%, transparent);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent),
-    0 0 20px color-mix(in srgb, var(--home-cyan) 18%, transparent),
+    0 0 18px color-mix(in srgb, var(--home-cyan) 16%, transparent),
     0 8px 22px rgba(0, 0, 0, 0.2);
 }
 
 .home-architecture__panel-kicker {
   display: block;
-  margin-bottom: 0.1rem;
+  margin-bottom: 0.12rem;
   color: var(--home-cyan);
   font-family: var(--home-mono);
-  font-size: 0.55rem;
+  font-size: 0.58rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -216,47 +217,211 @@ body.light-mode::before {
   display: block;
   color: var(--home-text);
   font-family: var(--home-sans);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
 
 .home-architecture__panel-desc {
-  margin: 0.2rem 0 0;
+  margin: 0.25rem 0 0;
   color: var(--home-muted);
-  font-size: 0.68rem;
-  line-height: 1.35;
+  font-size: 0.72rem;
+  line-height: 1.4;
 }
 
-@media (min-width: 1101px) {
-  .home-architecture__panel {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: min(280px, 32%);
-    max-width: none;
-    margin: 0;
-  }
+.home-architecture__label {
+  color: color-mix(in srgb, var(--home-muted) 92%, var(--home-cyan)) !important;
+  opacity: 1;
+}
 
-  .home-architecture__heading {
-    justify-content: center;
-    padding-right: min(300px, 34%);
-  }
+.home-architecture__node {
+  width: 112px !important;
+  font-size: 0.64rem !important;
+  letter-spacing: 0.05em !important;
+  color: color-mix(in srgb, var(--home-text) 78%, var(--home-cyan)) !important;
+  opacity: 1 !important;
+}
+
+.home-architecture__node-ring {
+  width: 52px !important;
+  height: 52px !important;
+  margin-bottom: 0.42rem !important;
+  border-width: 1.7px !important;
+  border-color: color-mix(in srgb, var(--home-cyan) 78%, transparent) !important;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--home-cyan) 22%, transparent),
+    color-mix(in srgb, var(--home-bg) 78%, transparent) 72%
+  ) !important;
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--home-cyan) 28%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--home-cyan) 14%, transparent) !important;
+  color: var(--home-cyan) !important;
+}
+
+.home-architecture__node-ring svg {
+  width: 24px;
+  height: 24px;
+  opacity: 1;
+}
+
+.home-architecture__redis-mark {
+  top: 14px !important;
+  left: calc(50% - 12px) !important;
+  width: 24px !important;
+  height: 24px !important;
+  opacity: 1 !important;
+}
+
+.home-architecture__node-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--home-text) 96%, var(--home-cyan));
+}
+
+.home-architecture__node-subtitle {
+  font-size: 0.58rem !important;
+  letter-spacing: 0.01em !important;
+  opacity: 1 !important;
+  color: color-mix(in srgb, var(--home-muted) 88%, var(--home-text)) !important;
+  white-space: normal !important;
+  max-width: 112px;
+  text-align: center;
+  line-height: 1.25 !important;
+}
+
+.home-architecture__route {
+  stroke: color-mix(in srgb, var(--home-cyan) 72%, transparent) !important;
+  stroke-width: 1.75 !important;
+  stroke-linecap: round !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--home-cyan) 34%, transparent)) !important;
+}
+
+.home-architecture__route--secondary {
+  stroke: color-mix(in srgb, var(--home-cyan) 22%, transparent) !important;
+  stroke-width: 0.75 !important;
+  opacity: 0.7 !important;
+  filter: none !important;
+  animation-duration: 28s !important;
+}
+
+.home-architecture__route--branch,
+.home-architecture__route--async,
+.home-architecture__route--consumer {
+  stroke: color-mix(in srgb, var(--home-cyan) 62%, transparent) !important;
+  stroke-width: 1.45 !important;
+  opacity: 1 !important;
+}
+
+.home-architecture__route--async {
+  stroke: color-mix(in srgb, var(--packet-orange) 70%, transparent) !important;
+}
+
+.home-architecture__flow-label {
+  font-size: 8px !important;
+  fill: color-mix(in srgb, var(--home-muted) 92%, var(--home-cyan)) !important;
+  letter-spacing: 0.06em !important;
+  opacity: 1 !important;
+}
+
+.home-architecture__packets circle {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--home-cyan) 70%, transparent)) !important;
+}
+
+.home-architecture__consumers {
+  opacity: 1 !important;
+}
+
+.home-architecture__consumer {
+  opacity: 1 !important;
+  color: color-mix(in srgb, var(--home-text) 70%, var(--home-cyan)) !important;
+  border-color: color-mix(in srgb, var(--home-cyan) 40%, transparent) !important;
+}
+
+/* Soften focus dim from home.css so the diagram stays readable */
+.home-hero[data-focus-system] .home-architecture__node {
+  opacity: 0.72 !important;
+}
+
+.home-hero[data-focus-system="client"] .home-architecture__node[data-system="client"],
+.home-hero[data-focus-system="edge"] .home-architecture__node[data-system="edge"],
+.home-hero[data-focus-system="api"] .home-architecture__node[data-system="api"],
+.home-hero[data-focus-system="ecs"] .home-architecture__node[data-system="ecs"],
+.home-hero[data-focus-system="redis"] .home-architecture__node[data-system="redis"],
+.home-hero[data-focus-system="kafka"] .home-architecture__node[data-system="kafka"],
+.home-hero[data-focus-system="db"] .home-architecture__node[data-system="db"] {
+  opacity: 1 !important;
+}
+
+/* Dim unrelated nodes/routes when a service is selected */
+.home-architecture[data-selected] .home-architecture__node:not(.is-selected):not(.is-connected) {
+  opacity: 0.58 !important;
+  filter: saturate(0.8);
+}
+
+.home-architecture[data-selected] .home-architecture__route {
+  stroke: color-mix(in srgb, var(--home-cyan) 28%, transparent) !important;
+  filter: none !important;
+  opacity: 0.7 !important;
+}
+
+.home-architecture[data-selected="client"] .home-architecture__route[data-route*="client"],
+.home-architecture[data-selected="edge"] .home-architecture__route[data-route*="edge"],
+.home-architecture[data-selected="api"] .home-architecture__route[data-route*="api"],
+.home-architecture[data-selected="ecs"] .home-architecture__route[data-route*="ecs"],
+.home-architecture[data-selected="redis"] .home-architecture__route[data-route*="redis"],
+.home-architecture[data-selected="kafka"] .home-architecture__route[data-route*="kafka"],
+.home-architecture[data-selected="db"] .home-architecture__route[data-route*="db"] {
+  stroke: color-mix(in srgb, var(--home-cyan) 92%, transparent) !important;
+  stroke-width: 2.25 !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--home-cyan) 55%, transparent)) !important;
+}
+
+.home-architecture[data-selected="kafka"] .home-architecture__consumers,
+.home-architecture[data-selected="ecs"] .home-architecture__consumers {
+  opacity: 1 !important;
+}
+
+.home-architecture[data-selected]:not([data-selected="kafka"]):not([data-selected="ecs"]) .home-architecture__consumers {
+  opacity: 0.55 !important;
+}
+
+.home-architecture__node.is-connected {
+  opacity: 0.95 !important;
+  filter: none !important;
+  color: color-mix(in srgb, var(--home-text) 88%, var(--home-cyan)) !important;
+  z-index: 2;
+}
+
+.home-architecture__node.is-connected .home-architecture__node-ring {
+  border-color: color-mix(in srgb, var(--home-cyan) 78%, transparent) !important;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--home-cyan) 32%, transparent) !important;
 }
 
 .home-architecture__node.is-selected .home-architecture__node-ring,
 .home-architecture__node[aria-pressed="true"] .home-architecture__node-ring {
-  border-color: color-mix(in srgb, var(--home-cyan) 85%, transparent);
+  border-color: color-mix(in srgb, var(--home-cyan) 90%, transparent);
   box-shadow:
-    0 0 18px color-mix(in srgb, var(--home-cyan) 35%, transparent),
+    0 0 18px color-mix(in srgb, var(--home-cyan) 38%, transparent),
     inset 0 0 12px color-mix(in srgb, var(--home-cyan) 18%, transparent);
-  transform: scale(1.06);
+  transform: scale(1.08);
 }
 
 .home-architecture__node.is-selected,
 .home-architecture__node[aria-pressed="true"] {
   color: var(--home-text);
+  opacity: 1 !important;
+  filter: none !important;
+  z-index: 3;
+}
+
+.home-architecture__canvas {
+  height: 154px !important;
 }
 
 /* Soft glass lift for status surfaces */
@@ -267,26 +432,95 @@ body.light-mode::before {
   background: color-mix(in srgb, var(--home-glass) 90%, transparent);
 }
 
-@media (max-width: 900px) {
+/* ===== Background: fewer glow lines, soft grid + restrained motion ===== */
+.home-signal-paths > path {
+  opacity: 0.14 !important;
+  stroke-width: 0.5 !important;
+  filter: none !important;
+}
+
+.home-signal-paths > path.home-signal-paths__lower,
+.home-signal-paths__packets {
+  display: none !important;
+}
+
+.home-architecture__packets circle {
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--home-cyan) 48%, transparent)) !important;
+}
+
+.home-perspective-grid {
+  opacity: 0.26 !important;
+  animation: cinematicGridDrift 72s linear infinite;
+}
+
+@keyframes cinematicGridDrift {
+  from { transform: perspective(260px) rotateX(54deg) scale(1.35) translate3d(0, 0, 0); }
+  to { transform: perspective(260px) rotateX(54deg) scale(1.35) translate3d(22px, 14px, 0); }
+}
+
+.home-ambient {
+  opacity: 0.62 !important;
+}
+
+.home-globe__glow {
+  inset: -10% !important;
+  opacity: 1 !important;
+  filter: blur(36px) !important;
+  background:
+    radial-gradient(ellipse at 40% 34%, color-mix(in srgb, var(--home-cyan) 48%, transparent), transparent 58%),
+    radial-gradient(ellipse at 62% 68%, color-mix(in srgb, var(--home-cyan) 16%, transparent), transparent 72%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--home-blue) 12%, transparent), transparent 68%) !important;
+}
+
+.home-globe__orbit--c,
+.home-globe__orbit--d {
+  opacity: 0.28;
+}
+
+.home-globe__orbit--a,
+.home-globe__orbit--b {
+  opacity: 0.48;
+}
+
+.home-globe__scan {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+.home-globe::before {
+  opacity: 0.32 !important;
+}
+
+.home-globe-meta__regions em {
+  transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-globe-meta__regions em:hover {
+  color: var(--home-cyan);
+  border-color: color-mix(in srgb, var(--home-cyan) 55%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--home-cyan) 25%, transparent);
+}
+
+@media (max-width: 1100px) {
   .home-architecture__heading {
     flex-direction: column;
     align-items: stretch;
     padding-right: 0;
+    min-height: 0;
+    gap: 0.55rem;
   }
 
   .home-architecture__panel {
     position: relative;
     top: auto;
     right: auto;
-    max-width: none;
     width: 100%;
-    margin-left: 0;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .circuit-divider span:nth-child(2) {
+  .circuit-divider span:nth-child(2),
+  .home-perspective-grid {
     animation: none;
   }
 

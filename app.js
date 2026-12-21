@@ -373,7 +373,6 @@
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
         const particles = [];
-        const connections = [];
         let width = 0;
         let height = 0;
         let pixelRatio = 1;
@@ -397,27 +396,36 @@
             canvas.height = Math.round(height * pixelRatio);
             context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
             particles.length = 0;
-            const count = width < 700 ? 12 : width < 1100 ? 20 : 32;
+            const count = width < 700 ? 10 : width < 1100 ? 16 : 22;
             for (let index = 0; index < count; index += 1) {
                 particles.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    vx: (Math.random() - 0.5) * 0.13,
-                    vy: (Math.random() - 0.5) * 0.1,
-                    radius: 0.7 + Math.random() * 1.1,
+                    vx: (Math.random() - 0.5) * 0.07,
+                    vy: (Math.random() - 0.5) * 0.055,
+                    radius: 0.55 + Math.random() * 0.9,
                     phase: Math.random() * Math.PI * 2,
                 });
             }
-            connections.length = 0;
-            for (let first = 0; first < particles.length; first += 1) {
-                for (let second = first + 1; second < particles.length; second += 1) {
-                    const a = particles[first];
-                    const b = particles[second];
-                    if (Math.hypot(a.x - b.x, a.y - b.y) <= 112) {
-                        connections.push({ a, b });
-                    }
-                }
+        }
+
+        function drawGrid(timestamp) {
+            const spacing = width < 700 ? 56 : 72;
+            const drift = reduceMotion ? 0 : (timestamp / 90) % spacing;
+            context.save();
+            context.beginPath();
+            for (let x = -spacing + drift; x < width + spacing; x += spacing) {
+                context.moveTo(x, 0);
+                context.lineTo(x, height);
             }
+            for (let y = -spacing + drift * 0.65; y < height + spacing; y += spacing) {
+                context.moveTo(0, y);
+                context.lineTo(width, y);
+            }
+            context.strokeStyle = colorToRgba(color, 0.035);
+            context.lineWidth = 1;
+            context.stroke();
+            context.restore();
         }
 
         function draw(timestamp = performance.now()) {
@@ -425,6 +433,8 @@
             const delta = previousTime ? Math.min(timestamp - previousTime, 40) / 16.67 : 1;
             previousTime = timestamp;
             context.clearRect(0, 0, width, height);
+            drawGrid(timestamp);
+
             particles.forEach((particle) => {
                 if (!reduceMotion) {
                     particle.x += particle.vx * delta;
@@ -438,28 +448,16 @@
                 const dx = particle.x - pointerX;
                 const dy = particle.y - pointerY;
                 const distanceToPointer = Math.hypot(dx, dy);
-                const pointerBoost = finePointer ? Math.max(0, 1 - distanceToPointer / 170) : 0;
-                const pulse = 0.35 + (Math.sin(timestamp / 3400 + particle.phase) + 1) * 0.16;
-                const alpha = pulse + pointerBoost * 0.38;
+                const pointerBoost = finePointer ? Math.max(0, 1 - distanceToPointer / 160) : 0;
+                const pulse = 0.28 + (Math.sin(timestamp / 4200 + particle.phase) + 1) * 0.12;
+                const alpha = pulse + pointerBoost * 0.3;
                 context.beginPath();
-                context.arc(particle.x, particle.y, particle.radius + pointerBoost * 0.6, 0, Math.PI * 2);
-                context.fillStyle = colorToRgba(color, Math.min(alpha, 0.9));
+                context.arc(particle.x, particle.y, particle.radius + pointerBoost * 0.45, 0, Math.PI * 2);
+                context.fillStyle = colorToRgba(color, Math.min(alpha, 0.72));
                 context.shadowColor = color;
-                context.shadowBlur = pointerBoost > 0 ? 8 : 3;
+                context.shadowBlur = pointerBoost > 0 ? 5 : 1.5;
                 context.fill();
                 context.shadowBlur = 0;
-
-            });
-
-            connections.forEach(({ a, b }) => {
-                const distance = Math.hypot(a.x - b.x, a.y - b.y);
-                if (distance > 112) return;
-                context.beginPath();
-                context.moveTo(a.x, a.y);
-                context.lineTo(b.x, b.y);
-                context.strokeStyle = colorToRgba(color, (1 - distance / 112) * 0.12);
-                context.lineWidth = 0.65;
-                context.stroke();
             });
 
             if (!reduceMotion && isInView && !document.hidden) frameId = requestAnimationFrame(draw);
@@ -791,7 +789,9 @@
         ];
         const globe = canvas.closest(".home-globe");
         const hero = canvas.closest(".home-hero");
+        const globeCol = canvas.closest(".home-globe-col");
         const telemetryCards = document.querySelectorAll(".home-telemetry__card");
+        let pinnedRegion = "";
 
         if (hero) {
             const setActiveSystem = (element) => {
@@ -802,16 +802,28 @@
                 if (reduceMotion) frame();
             };
 
+            const architectureRoot = hero.querySelector(".home-architecture");
+            const restoreSelectedSystem = () => {
+                const selected = architectureRoot?.dataset.selected;
+                if (selected) {
+                    activeSystem = selected;
+                    telemetryBoosted = true;
+                    hero.dataset.focusSystem = selected;
+                } else {
+                    activeSystem = "";
+                    telemetryBoosted = false;
+                    delete hero.dataset.focusSystem;
+                }
+                if (reduceMotion) frame();
+            };
+
             hero.querySelectorAll("[data-system]").forEach((element) => {
                 element.addEventListener("pointerenter", () => {
                     setActiveSystem(element);
                 });
                 element.addEventListener("pointerleave", (event) => {
                     if (event.relatedTarget instanceof Node && element.contains(event.relatedTarget)) return;
-                    activeSystem = "";
-                    telemetryBoosted = false;
-                    delete hero.dataset.focusSystem;
-                    if (reduceMotion) frame();
+                    restoreSelectedSystem();
                 });
             });
 
@@ -823,9 +835,22 @@
                         setActiveSystem(nextNode);
                         return;
                     }
-                    activeSystem = "";
-                    telemetryBoosted = false;
-                    delete hero.dataset.focusSystem;
+                    restoreSelectedSystem();
+                });
+            });
+        }
+
+        if (globeCol) {
+            globeCol.querySelectorAll(".home-globe-meta__regions em").forEach((tag) => {
+                const region = (tag.textContent || "").trim();
+                if (!region) return;
+                tag.style.cursor = "pointer";
+                tag.addEventListener("pointerenter", () => {
+                    pinnedRegion = region;
+                    if (reduceMotion) frame();
+                });
+                tag.addEventListener("pointerleave", () => {
+                    pinnedRegion = "";
                     if (reduceMotion) frame();
                 });
             });
@@ -973,11 +998,11 @@
 
         function drawMeridians(R, cx, cy, color) {
             ctx.strokeStyle = color;
-            ctx.lineWidth = 0.9;
-            for (let lon = -180; lon < 180; lon += 20) {
+            ctx.lineWidth = 0.7;
+            for (let lon = -180; lon < 180; lon += 30) {
                 ctx.beginPath();
                 let started = false;
-                for (let lat = -90; lat <= 90; lat += 4) {
+                for (let lat = -90; lat <= 90; lat += 5) {
                     const p = project(lat, lon, R, cx, cy);
                     if (p.z < 0) {
                         started = false;
@@ -996,11 +1021,11 @@
 
         function drawParallels(R, cx, cy, color) {
             ctx.strokeStyle = color;
-            ctx.lineWidth = 1;
-            for (let lat = -60; lat <= 60; lat += 20) {
+            ctx.lineWidth = 0.75;
+            for (let lat = -45; lat <= 45; lat += 30) {
                 ctx.beginPath();
                 let started = false;
-                for (let lon = -180; lon <= 180; lon += 4) {
+                for (let lon = -180; lon <= 180; lon += 5) {
                     const p = project(lat, lon, R, cx, cy);
                     if (p.z < 0) {
                         started = false;
@@ -1017,81 +1042,77 @@
             }
         }
 
-        function drawArc(a, b, R, cx, cy, color, packetColor, packetColors, timestamp, index, highlighted, light) {
+        function arcControlPoint(p1, p2, R, cx, cy) {
+            const mx = (p1.x + p2.x) / 2;
+            const my = (p1.y + p2.y) / 2;
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const span = Math.hypot(dx, dy) / Math.max(R, 1);
+            const outwardX = mx - cx;
+            const outwardY = my - cy;
+            const outwardLen = Math.hypot(outwardX, outwardY) || 1;
+            const lift = R * (0.22 + span * 0.28);
+            return {
+                x: mx + (outwardX / outwardLen) * lift * 0.55 - dy * 0.08,
+                y: my + (outwardY / outwardLen) * lift * 0.35 + dx * 0.05 - lift * 0.35,
+            };
+        }
+
+        function drawArc(a, b, R, cx, cy, color, packetColor, packetColors, timestamp, index, highlighted, light, hoverBoost) {
             const p1 = project(a.lat, a.lon, R, cx, cy);
             const p2 = project(b.lat, b.lon, R, cx, cy);
             if (p1.z < 0 && p2.z < 0) return;
 
-            const mx = (p1.x + p2.x) / 2;
-            const my = (p1.y + p2.y) / 2;
-            const lift = R * 0.35;
-            const midZ = (p1.z + p2.z) / 2;
-            const cx2 = mx + (mx - cx) * 0.15;
-            const cy2 = my - lift * (0.4 + midZ / (2 * R));
+            const ctrl = arcControlPoint(p1, p2, R, cx, cy);
+            const emphasis = highlighted || hoverBoost > 0.35;
 
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
-            ctx.quadraticCurveTo(cx2, cy2, p2.x, p2.y);
+            ctx.quadraticCurveTo(ctrl.x, ctrl.y, p2.x, p2.y);
             ctx.strokeStyle = color;
-            ctx.lineWidth = highlighted ? 2 : 1.2;
-            ctx.globalAlpha = highlighted ? 1 : activeSystem ? 0.16 : light ? 0.34 : 0.4;
+            ctx.lineWidth = emphasis ? 1.85 : 1.05;
+            ctx.globalAlpha = emphasis ? 0.95 : activeSystem ? 0.12 : 0.28 + hoverBoost * 0.35;
             ctx.shadowColor = color;
-            ctx.shadowBlur = highlighted ? 8 : 2.5;
+            ctx.shadowBlur = emphasis ? 7 : 1.5;
             ctx.stroke();
             ctx.shadowBlur = 0;
             ctx.globalAlpha = 1;
 
             if (!reduceMotion) {
-                const cycleDuration = telemetryBoosted ? 3400 : [4500, 6200, 5200, 7100, 3900][index % 5];
+                const cycleDuration = telemetryBoosted ? 4200 : [5600, 7200, 6400, 8000, 5000][index % 5];
                 const forward = (((timestamp / cycleDuration) + index * 0.173) % 1 + 1) % 1;
                 const reverse = index % 3 === 1;
                 const progress = reverse ? 1 - forward : forward;
                 const pointAt = (t) => {
                     const inverse = 1 - t;
                     return {
-                        x: inverse * inverse * p1.x + 2 * inverse * t * cx2 + t * t * p2.x,
-                        y: inverse * inverse * p1.y + 2 * inverse * t * cy2 + t * t * p2.y,
+                        x: inverse * inverse * p1.x + 2 * inverse * t * ctrl.x + t * t * p2.x,
+                        y: inverse * inverse * p1.y + 2 * inverse * t * ctrl.y + t * t * p2.y,
                     };
                 };
-                [0.045, 0.022].forEach((trailOffset, trailIndex) => {
-                    const trailProgress = reverse
-                        ? Math.min(1, progress + trailOffset)
-                        : Math.max(0, progress - trailOffset);
-                    const trail = pointAt(trailProgress);
-                    ctx.beginPath();
-                    ctx.arc(trail.x, trail.y, trailIndex ? 0.95 : 1.3, 0, Math.PI * 2);
-                    ctx.fillStyle = hexToRgba(packetColor, trailIndex ? 0.26 : 0.46);
-                    ctx.fill();
-                });
+                const trail = pointAt(Math.max(0, Math.min(1, progress - (reverse ? -0.03 : 0.03))));
+                ctx.beginPath();
+                ctx.arc(trail.x, trail.y, 1.1, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(packetColor, 0.35);
+                ctx.fill();
+
                 const packet = pointAt(progress);
                 ctx.beginPath();
-                ctx.arc(packet.x, packet.y, highlighted ? 2.4 : 2, 0, Math.PI * 2);
+                ctx.arc(packet.x, packet.y, emphasis ? 2.2 : 1.75, 0, Math.PI * 2);
                 ctx.fillStyle = packetColor;
                 ctx.shadowColor = packetColor;
-                ctx.shadowBlur = light ? 4 : 9;
+                ctx.shadowBlur = light ? 3 : 6;
                 ctx.fill();
                 ctx.shadowBlur = 0;
-                ctx.beginPath();
-                ctx.arc(packet.x, packet.y, 0.65, 0, Math.PI * 2);
-                ctx.fillStyle = hexToRgba(packetColor, light ? 0.95 : 1);
-                ctx.fill();
-                if (highlighted || telemetryBoosted) {
-                    const extra = pointAt((progress + (reverse ? -0.42 : 0.42) + 1) % 1);
-                    const extraColor = packetColor === packetColors[0] ? packetColors[1] : packetColors[0];
-                    ctx.beginPath();
-                    ctx.arc(extra.x, extra.y, 1.15, 0, Math.PI * 2);
-                    ctx.fillStyle = extraColor;
-                    ctx.fill();
-                }
 
-                const arrivalProgress = reverse ? 0.015 : 0.985;
-                const arrivalPulse = Math.exp(-Math.pow((progress - arrivalProgress) / 0.022, 2));
-                if (arrivalPulse > 0.08) {
-                    ctx.beginPath();
+                const arrivalProgress = reverse ? 0.02 : 0.98;
+                const arrivalPulse = Math.exp(-Math.pow((progress - arrivalProgress) / 0.028, 2));
+                if (arrivalPulse > 0.1) {
                     const destination = reverse ? p1 : p2;
-                    ctx.arc(destination.x, destination.y, 3 + arrivalPulse * 4, 0, Math.PI * 2);
-                    ctx.strokeStyle = hexToRgba(packetColor, arrivalPulse * 0.55);
-                    ctx.lineWidth = 0.8;
+                    ctx.beginPath();
+                    ctx.arc(destination.x, destination.y, 2.5 + arrivalPulse * 3.2, 0, Math.PI * 2);
+                    ctx.strokeStyle = hexToRgba(packetColor, arrivalPulse * 0.45);
+                    ctx.lineWidth = 0.75;
                     ctx.stroke();
                 }
             }
@@ -1232,54 +1253,89 @@
 
             ctx.clearRect(0, 0, w, h);
 
-            const atmosphere = ctx.createRadialGradient(cx, cy, R * 0.76, cx, cy, R * 1.3);
-            atmosphere.addColorStop(0, hexToRgba(accent, light ? 0.14 : 0.2));
-            atmosphere.addColorStop(0.56, hexToRgba(accent, light ? 0.06 : 0.09));
+            // Soft atmospheric bloom behind the sphere
+            const atmosphere = ctx.createRadialGradient(cx, cy - R * 0.08, R * 0.55, cx, cy, R * 1.42);
+            atmosphere.addColorStop(0, hexToRgba(accent, light ? 0.18 : 0.26));
+            atmosphere.addColorStop(0.45, hexToRgba(accent, light ? 0.08 : 0.12));
             atmosphere.addColorStop(1, hexToRgba(accent, 0));
             ctx.beginPath();
-            ctx.arc(cx, cy, R * 1.3, 0, Math.PI * 2);
+            ctx.arc(cx, cy, R * 1.42, 0, Math.PI * 2);
             ctx.fillStyle = atmosphere;
             ctx.fill();
 
-            // Keep the globe as a dark holographic surface, not a photographic Earth.
-            const grad = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.34, R * 0.04, cx, cy, R);
-            grad.addColorStop(0, light ? "rgba(255, 255, 255, 0.78)" : hexToRgba(accent, 0.18));
-            grad.addColorStop(0.5, light ? "rgba(218, 235, 255, 0.36)" : "rgba(4, 20, 43, 0.78)");
-            grad.addColorStop(1, light ? "rgba(183, 211, 246, 0.18)" : "rgba(3, 12, 29, 0.94)");
+            // Depth via directional atmospheric lighting
+            const grad = ctx.createRadialGradient(cx - R * 0.32, cy - R * 0.38, R * 0.05, cx, cy, R);
+            grad.addColorStop(0, light ? "rgba(255, 255, 255, 0.82)" : hexToRgba(accent, 0.22));
+            grad.addColorStop(0.42, light ? "rgba(214, 232, 255, 0.4)" : "rgba(5, 24, 48, 0.72)");
+            grad.addColorStop(0.78, light ? "rgba(176, 206, 242, 0.22)" : "rgba(3, 14, 32, 0.9)");
+            grad.addColorStop(1, light ? "rgba(150, 186, 230, 0.14)" : "rgba(2, 8, 20, 0.96)");
             ctx.beginPath();
             ctx.arc(cx, cy, R, 0, Math.PI * 2);
             ctx.fillStyle = grad;
             ctx.fill();
 
-            // Outer rim + halo
+            // Limb glow (terminator edge)
+            const limb = ctx.createRadialGradient(cx + R * 0.2, cy + R * 0.15, R * 0.55, cx, cy, R);
+            limb.addColorStop(0, "rgba(0,0,0,0)");
+            limb.addColorStop(0.72, "rgba(0,0,0,0)");
+            limb.addColorStop(1, hexToRgba(accent, light ? 0.22 : 0.38));
             ctx.beginPath();
             ctx.arc(cx, cy, R, 0, Math.PI * 2);
-            ctx.strokeStyle = hexToRgba(accent, 0.98);
-            ctx.lineWidth = 2;
+            ctx.fillStyle = limb;
+            ctx.fill();
+
+            // Outer rim + restrained halo
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.strokeStyle = hexToRgba(accent, 0.9);
+            ctx.lineWidth = 1.6;
             ctx.shadowColor = accent;
-            ctx.shadowBlur = 21;
+            ctx.shadowBlur = 14;
             ctx.stroke();
             ctx.shadowBlur = 0;
 
-            drawMeridians(R, cx, cy, hexToRgba(accent, 0.62));
-            drawParallels(R, cx, cy, hexToRgba(accent, 0.56));
+            drawMeridians(R, cx, cy, hexToRgba(accent, light ? 0.32 : 0.38));
+            drawParallels(R, cx, cy, hexToRgba(accent, light ? 0.28 : 0.34));
 
             // Land dots
             land.forEach((pt, index) => {
                 const p = project(pt.lat, pt.lon, R, cx, cy);
                 if (p.z < 0) return;
                 const depth = (p.z / R + 1) / 2;
-                const pulse = reduceMotion ? 0 : (Math.sin(timestamp / 1250 + index * 0.73) + 1) * 0.07;
+                const pulse = reduceMotion ? 0 : (Math.sin(timestamp / 1800 + index * 0.73) + 1) * 0.05;
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, 1.1 + depth * 1.05, 0, Math.PI * 2);
-                ctx.fillStyle = hexToRgba(accent, 0.48 + depth * 0.43 + pulse);
+                ctx.arc(p.x, p.y, 0.95 + depth * 0.9, 0, Math.PI * 2);
+                ctx.fillStyle = hexToRgba(accent, 0.4 + depth * 0.38 + pulse);
                 ctx.fill();
             });
+
+            // Find nearest hovered hub for region highlight
+            let hoveredHub = -1;
+            let hoveredProximity = 0;
+            if (pinnedRegion) {
+                const pinnedIndex = hubs.findIndex((hub) => hub.region === pinnedRegion);
+                if (pinnedIndex >= 0) {
+                    hoveredHub = pinnedIndex;
+                    hoveredProximity = 1;
+                }
+            } else if (globeHovered) {
+                hubs.forEach((hub, hubIndex) => {
+                    const p = project(hub.lat, hub.lon, R, cx, cy);
+                    if (p.z < 0) return;
+                    const proximity = Math.max(0, 1 - Math.hypot(pointerX - p.x, pointerY - p.y) / 48);
+                    if (proximity > hoveredProximity) {
+                        hoveredProximity = proximity;
+                        hoveredHub = hubIndex;
+                    }
+                });
+                if (hoveredProximity < 0.32) hoveredHub = -1;
+            }
 
             // Connection arcs
             arcs.forEach(([i, j], index) => {
                 const focus = activeSystem.toUpperCase();
                 const highlighted = Boolean(focus) && [hubs[i].service, hubs[j].service].includes(focus);
+                const hoverBoost = hoveredHub === i || hoveredHub === j ? hoveredProximity : 0;
                 drawArc(
                     hubs[i],
                     hubs[j],
@@ -1292,7 +1348,8 @@
                     timestamp,
                     index,
                     highlighted,
-                    light
+                    light,
+                    hoverBoost
                 );
             });
             const connectionPulses = drawServiceConnections(R, cx, cy, w, h, accent, packetColors, timestamp, light);
@@ -1302,26 +1359,38 @@
                 const p = project(hub.lat, hub.lon, R, cx, cy);
                 if (p.z < 0) return;
                 const isFocusedService = activeSystem && hub.service === activeSystem.toUpperCase();
-                const proximity = Math.max(0, 1 - Math.hypot(pointerX - p.x, pointerY - p.y) / 46);
-                const isNearby = globeHovered && proximity > 0;
-                const isAwsRegion = ((globeHovered && proximity > 0.45) || activeSystem === "aws") && Boolean(hub.region);
-                const pulse = 0.5 + (Math.sin(timestamp / 900 + hub.lat) + 1) * 0.25;
+                const isHovered = hoveredHub === hubIndex;
+                const proximity = isHovered ? hoveredProximity : 0;
+                const isAwsRegion = (isHovered || activeSystem === "aws" || hub.region === pinnedRegion) && Boolean(hub.region);
+                const pulse = 0.45 + (Math.sin(timestamp / 1400 + hub.lat) + 1) * 0.18;
                 const arrivalPulse = connectionPulses[hubIndex];
+                const emphasis = isFocusedService || isHovered;
+
+                if (isHovered) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 16 + proximity * 5, 0, Math.PI * 2);
+                    const halo = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 18);
+                    halo.addColorStop(0, hexToRgba(accent, 0.28 + proximity * 0.18));
+                    halo.addColorStop(1, hexToRgba(accent, 0));
+                    ctx.fillStyle = halo;
+                    ctx.fill();
+                }
+
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, isFocusedService || isAwsRegion ? 4.4 : 3 + pulse * 0.8 + proximity * 1.7 + arrivalPulse * 1.6, 0, Math.PI * 2);
-                ctx.fillStyle = isFocusedService || isAwsRegion || isNearby ? accent : "#ffffff";
+                ctx.arc(p.x, p.y, emphasis ? 4.4 : 2.8 + pulse * 0.6 + arrivalPulse * 1.2, 0, Math.PI * 2);
+                ctx.fillStyle = emphasis ? accent : "#ffffff";
                 ctx.shadowColor = accent;
-                ctx.shadowBlur = isFocusedService || isAwsRegion ? 20 : 8 + pulse * 5 + proximity * 10 + arrivalPulse * 12;
+                ctx.shadowBlur = emphasis ? 18 : 6 + pulse * 3 + arrivalPulse * 8;
                 ctx.fill();
                 ctx.shadowBlur = 0;
 
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, isFocusedService || isAwsRegion ? 9.5 : 6.5 + pulse * 1.5 + arrivalPulse * 3, 0, Math.PI * 2);
-                ctx.strokeStyle = hexToRgba(accent, isFocusedService || isAwsRegion ? 1 : 0.35 + pulse * 0.35 + arrivalPulse * 0.4);
-                ctx.lineWidth = isFocusedService || isAwsRegion ? 1.8 : 1;
+                ctx.arc(p.x, p.y, emphasis ? 10 : 5.8 + pulse + arrivalPulse * 2.2, 0, Math.PI * 2);
+                ctx.strokeStyle = hexToRgba(accent, emphasis ? 1 : 0.3 + pulse * 0.3 + arrivalPulse * 0.35);
+                ctx.lineWidth = emphasis ? 1.7 : 0.9;
                 ctx.stroke();
 
-                if (isAwsRegion && hub.region) {
+                if ((isAwsRegion || isHovered) && hub.region) {
                     drawRegionLabel(p, hub.region, cx, cy, w, h, accent, light);
                 }
             });
@@ -1619,18 +1688,34 @@
                 desc: "Transactional persistence plus durable key-value storage for scale.",
             },
         };
+        const connections = {
+            client: ["edge"],
+            edge: ["client", "api"],
+            api: ["edge", "ecs"],
+            ecs: ["api", "kafka", "redis", "db"],
+            redis: ["ecs"],
+            kafka: ["ecs"],
+            db: ["ecs"],
+        };
+
+        const hero = document.querySelector(".home-hero");
 
         function selectNode(node) {
             const system = node.dataset.system;
             const detail = details[system];
             if (!detail) return;
+            const linked = new Set(connections[system] || []);
 
             nodes.forEach((item) => {
                 const active = item === node;
+                const connected = linked.has(item.dataset.system);
                 item.classList.toggle("is-selected", active);
+                item.classList.toggle("is-connected", connected);
                 item.setAttribute("aria-pressed", active ? "true" : "false");
             });
 
+            architecture.dataset.selected = system;
+            if (hero) hero.dataset.focusSystem = system;
             kickerEl.textContent = detail.kicker;
             titleEl.textContent = detail.title;
             descEl.textContent = detail.desc;
@@ -1639,9 +1724,11 @@
 
         function clearSelection() {
             nodes.forEach((item) => {
-                item.classList.remove("is-selected");
+                item.classList.remove("is-selected", "is-connected");
                 item.setAttribute("aria-pressed", "false");
             });
+            delete architecture.dataset.selected;
+            if (hero) delete hero.dataset.focusSystem;
             kickerEl.textContent = "SELECT A NODE";
             titleEl.textContent = "Service detail";
             descEl.textContent = "Click a service to inspect its role in the request path.";
