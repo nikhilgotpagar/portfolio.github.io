@@ -321,10 +321,52 @@ body.light-mode::before {
 }
 
 .home-architecture__flow-label {
-  font-size: 8px !important;
-  fill: color-mix(in srgb, var(--home-muted) 92%, var(--home-cyan)) !important;
-  letter-spacing: 0.06em !important;
+  font-size: 7.5px !important;
+  fill: color-mix(in srgb, var(--home-muted) 78%, var(--home-cyan)) !important;
+  letter-spacing: 0.08em !important;
+  opacity: 0.85 !important;
+}
+
+.home-architecture__consumer-heading {
+  color: color-mix(in srgb, var(--home-cyan) 82%, var(--home-text)) !important;
+  font-size: 0.42rem !important;
+  letter-spacing: 0.1em !important;
   opacity: 1 !important;
+}
+
+.home-architecture__consumer {
+  color: color-mix(in srgb, var(--home-text) 82%, var(--home-cyan)) !important;
+  font-size: 0.46rem !important;
+  border-color: color-mix(in srgb, var(--home-cyan) 48%, transparent) !important;
+}
+
+.home-globe-meta__tag,
+.home-globe-meta > span:not(.home-globe-meta__tag) {
+  color: color-mix(in srgb, var(--home-text) 78%, var(--home-cyan)) !important;
+  opacity: 1 !important;
+}
+
+.home-globe-meta__regions em {
+  color: color-mix(in srgb, var(--home-cyan) 92%, var(--home-text)) !important;
+  border-color: color-mix(in srgb, var(--home-cyan) 48%, transparent) !important;
+  background: color-mix(in srgb, var(--home-cyan) 14%, transparent) !important;
+  font-size: 0.56rem !important;
+}
+
+.home-status__label,
+.home-status__scanner-label,
+.home-status__scanner-regions,
+.home-telemetry__header,
+.home-ai-flow__title,
+.home-contact-strip__label {
+  color: color-mix(in srgb, var(--home-cyan) 88%, var(--home-text)) !important;
+  opacity: 1 !important;
+}
+
+.home-status__detail,
+.home-status__unit,
+.home-ai-flow__steps li strong {
+  color: color-mix(in srgb, var(--home-text) 82%, var(--home-muted)) !important;
 }
 
 .home-architecture__packets circle {
@@ -420,8 +462,88 @@ body.light-mode::before {
   z-index: 3;
 }
 
+.home-architecture {
+  opacity: 1 !important;
+  padding: 0.45rem 0 1.1rem !important;
+  gap: 0.55rem !important;
+  overflow: visible;
+}
+
+.home-architecture__viewport,
+.home-architecture__canvas,
+.home-architecture__nodes {
+  overflow: visible;
+}
+
 .home-architecture__canvas {
-  height: 154px !important;
+  height: 210px;
+}
+
+.home-architecture__node[data-system="redis"] {
+  top: 122px !important;
+  left: 54% !important;
+}
+
+.home-architecture__node--db {
+  top: 122px !important;
+}
+
+.home-architecture__consumers {
+  top: 128px !important;
+  left: 76% !important;
+}
+
+.home-architecture__node[data-system="client"] {
+  left: 9.5% !important;
+}
+
+.home-architecture__node[data-system="kafka"] {
+  left: 67% !important;
+}
+
+.home-architecture__tech-caption {
+  display: none !important;
+}
+
+.home-architecture__flow-label {
+  pointer-events: none;
+}
+
+.home-architecture__node-subtitle {
+  position: relative;
+  z-index: 2;
+  background: color-mix(in srgb, var(--home-bg) 72%, transparent);
+  padding: 0 0.15rem;
+  border-radius: 2px;
+}
+
+@media (min-width: 1101px) and (min-height: 781px) {
+  .home-architecture__canvas {
+    height: 210px !important;
+  }
+
+  .home-dash > .home-architecture {
+    min-height: 16rem;
+  }
+}
+
+@media (min-width: 1101px) and (max-height: 780px) {
+  .home-architecture__canvas {
+    height: 168px !important;
+  }
+
+  .home-architecture__node[data-system="redis"],
+  .home-architecture__node--db {
+    top: 98px !important;
+  }
+
+  .home-architecture__consumers {
+    top: 104px !important;
+  }
+
+  .home-architecture__flow-label {
+    opacity: 0.55 !important;
+  }
 }
 
 /* Soft glass lift for status surfaces */
@@ -463,13 +585,20 @@ body.light-mode::before {
 }
 
 .home-globe__glow {
-  inset: -10% !important;
-  opacity: 1 !important;
-  filter: blur(36px) !important;
+  inset: -2% !important;
+  opacity: 0.72 !important;
+  filter: blur(28px) !important;
   background:
-    radial-gradient(ellipse at 40% 34%, color-mix(in srgb, var(--home-cyan) 48%, transparent), transparent 58%),
-    radial-gradient(ellipse at 62% 68%, color-mix(in srgb, var(--home-cyan) 16%, transparent), transparent 72%),
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--home-blue) 12%, transparent), transparent 68%) !important;
+    radial-gradient(ellipse at 40% 34%, color-mix(in srgb, var(--home-cyan) 28%, transparent), transparent 60%),
+    radial-gradient(ellipse at 62% 68%, color-mix(in srgb, var(--home-cyan) 10%, transparent), transparent 72%) !important;
+}
+
+body.gaming-mode .home-globe__glow {
+  opacity: 0.55 !important;
+  filter: blur(26px) !important;
+  background:
+    radial-gradient(ellipse at 42% 36%, rgba(255, 59, 59, 0.18), transparent 58%),
+    radial-gradient(ellipse at 60% 66%, rgba(255, 59, 59, 0.08), transparent 72%) !important;
 }
 
 .home-globe__orbit--c,

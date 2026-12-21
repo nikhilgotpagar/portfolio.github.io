@@ -1479,6 +1479,7 @@ body.light-mode .top-nav {
     margin: 0;
     transform: translateX(-50%);
     translate: 0 0;
+    min-height: 16rem;
   }
 
   .home-architecture__heading .home-architecture__label {
@@ -1489,11 +1490,11 @@ body.light-mode .top-nav {
   .home-dash > .home-telemetry__card--latency {
     position: absolute;
     z-index: 2;
-    top: calc(var(--architecture-top) - clamp(55px, 10vh, 90px));
-    left: 4%;
-    width: 190px;
+    top: calc(var(--architecture-top) - clamp(92px, 13vh, 128px));
+    left: 1.25%;
+    width: 168px;
     padding: 0.1rem 0;
-    opacity: 0.72;
+    opacity: 0.88;
     translate: 0;
   }
 
@@ -1503,24 +1504,26 @@ body.light-mode .top-nav {
     inset: 0;
     display: block;
     width: auto;
-    opacity: 0.68;
+    opacity: 0.88;
     pointer-events: none;
   }
 
   .home-status__system-telemetry > .home-ai-flow {
     position: absolute;
-    top: 76%;
-    left: 2%;
+    top: auto;
+    bottom: 5.1rem;
+    left: 1.5%;
     width: 14%;
     min-width: 148px;
-    max-width: 190px;
+    max-width: 186px;
     pointer-events: none;
   }
 
   .home-dash > .home-live-row {
     position: absolute;
     z-index: 3;
-    top: 80%;
+    top: 78%;
+    bottom: 4.4rem;
     left: 17%;
     width: 66%;
     max-width: 1120px;
@@ -1543,10 +1546,16 @@ body.light-mode .top-nav {
     align-items: center;
     justify-content: space-between;
     gap: 1.25rem;
-    min-height: 3.25rem;
+    min-height: 3.35rem;
     margin: 0;
-    padding: 0.2rem 5% 0.2rem 17%;
+    padding: 0.35rem 5% 0.35rem 19%;
     border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--home-border) 70%, transparent);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--home-bg) 72%, transparent) 35%
+    );
   }
 
   .home-contact-strip > div {
@@ -1637,19 +1646,19 @@ body.light-mode .top-nav {
     inset: auto;
     width: min(480px, 100%);
     min-width: 0;
-    margin: 0.55rem auto;
+    margin: 0.75rem auto 1.1rem;
   }
 
   .home-dash > .home-live-row {
     width: 100%;
-    margin: 0.4rem 0;
+    margin: 0.4rem 0 0.85rem;
   }
 
   .home-dash > .home-contact-strip {
     display: flex;
     min-height: 0;
-    margin: 0;
-    padding: 0.75rem 0;
+    margin: 0.35rem 0 0;
+    padding: 1rem 0 0.75rem;
     border-top: 1px solid var(--home-border);
   }
 
@@ -1923,21 +1932,23 @@ body.main-content {
   }
 
   .home-architecture__canvas {
-    height: 112px;
+    height: 168px;
   }
 
   .home-dash > .home-telemetry__card--latency {
-    top: calc(var(--architecture-top) - clamp(46px, 7.5vh, 70px));
-    width: 170px;
+    top: calc(var(--architecture-top) - clamp(78px, 11vh, 108px));
+    left: 1%;
+    width: 156px;
   }
 
   .home-dash > .home-live-row {
-    top: 72%;
-    bottom: 3.4rem;
+    top: 70%;
+    bottom: 4rem;
   }
 
   .home-status__system-telemetry > .home-ai-flow {
-    top: 68%;
+    top: auto;
+    bottom: 4.4rem;
   }
 
   .home-live-logs {
@@ -1982,11 +1993,12 @@ body.main-content {
   }
 
   .home-status__system-telemetry > .home-ai-flow {
-    top: 67%;
+    top: auto;
+    bottom: 4.2rem;
   }
 
   .home-architecture__canvas {
-    height: 104px;
+    height: 160px;
   }
 }
 
@@ -2107,11 +2119,13 @@ body.main-content {
   }
 
   .home-status__system-telemetry > .home-ai-flow {
-    top: 54%;
+    top: auto;
+    bottom: 5.4rem;
   }
 
   .home-dash > .home-contact-strip {
     bottom: 0.35rem;
+    padding-left: 19%;
   }
 }
 

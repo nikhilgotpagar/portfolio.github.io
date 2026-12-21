@@ -1255,8 +1255,8 @@
 
             // Soft atmospheric bloom behind the sphere
             const atmosphere = ctx.createRadialGradient(cx, cy - R * 0.08, R * 0.55, cx, cy, R * 1.42);
-            atmosphere.addColorStop(0, hexToRgba(accent, light ? 0.18 : 0.26));
-            atmosphere.addColorStop(0.45, hexToRgba(accent, light ? 0.08 : 0.12));
+            atmosphere.addColorStop(0, hexToRgba(accent, light ? 0.12 : 0.16));
+            atmosphere.addColorStop(0.45, hexToRgba(accent, light ? 0.05 : 0.07));
             atmosphere.addColorStop(1, hexToRgba(accent, 0));
             ctx.beginPath();
             ctx.arc(cx, cy, R * 1.42, 0, Math.PI * 2);
@@ -1278,7 +1278,7 @@
             const limb = ctx.createRadialGradient(cx + R * 0.2, cy + R * 0.15, R * 0.55, cx, cy, R);
             limb.addColorStop(0, "rgba(0,0,0,0)");
             limb.addColorStop(0.72, "rgba(0,0,0,0)");
-            limb.addColorStop(1, hexToRgba(accent, light ? 0.22 : 0.38));
+            limb.addColorStop(1, hexToRgba(accent, light ? 0.14 : 0.24));
             ctx.beginPath();
             ctx.arc(cx, cy, R, 0, Math.PI * 2);
             ctx.fillStyle = limb;
@@ -1287,10 +1287,10 @@
             // Outer rim + restrained halo
             ctx.beginPath();
             ctx.arc(cx, cy, R, 0, Math.PI * 2);
-            ctx.strokeStyle = hexToRgba(accent, 0.9);
-            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = hexToRgba(accent, 0.82);
+            ctx.lineWidth = 1.45;
             ctx.shadowColor = accent;
-            ctx.shadowBlur = 14;
+            ctx.shadowBlur = 8;
             ctx.stroke();
             ctx.shadowBlur = 0;
 
