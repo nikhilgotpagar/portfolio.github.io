@@ -1472,7 +1472,8 @@ body.light-mode .top-nav {
 
   .home-dash > .home-architecture {
     position: absolute;
-    z-index: 1;
+    /* Above transparent hero/live-row so nodes receive clicks; empty space stays pass-through. */
+    z-index: 6;
     top: var(--architecture-top);
     left: 50%;
     width: min(1080px, 96%);
@@ -1480,6 +1481,11 @@ body.light-mode .top-nav {
     transform: translateX(-50%);
     translate: 0 0;
     min-height: 16rem;
+    pointer-events: none;
+  }
+
+  .home-dash > .home-architecture .home-architecture__node {
+    pointer-events: auto;
   }
 
   .home-architecture__heading .home-architecture__label {
