@@ -1,0 +1,301 @@
+/* Vision Pro glass + cinematic space polish
+   Layered on home/refine — theme-aware via CSS variables. */
+
+:root {
+  --ambient-x: 55%;
+  --ambient-y: 28%;
+  --ambient-strength: 0.55;
+  --ambient-tint: var(--color-secondary);
+}
+
+/* ===== Scroll-linked ambient wash ===== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: calc(0.35 + var(--ambient-strength) * 0.4);
+  background:
+    radial-gradient(
+      ellipse 48% 42% at var(--ambient-x) var(--ambient-y),
+      color-mix(in srgb, var(--ambient-tint) 22%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 36% 30% at calc(100% - var(--ambient-x)) calc(100% - var(--ambient-y)),
+      color-mix(in srgb, var(--ambient-tint) 10%, transparent),
+      transparent 70%
+    );
+  transition: opacity 0.4s ease;
+}
+
+body.light-mode::before {
+  opacity: calc(0.18 + var(--ambient-strength) * 0.25);
+}
+
+/* ===== Circuit-trace section dividers ===== */
+.circuit-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: min(920px, 88%);
+  height: 1.75rem;
+  margin: 0.35rem auto 0.15rem;
+  pointer-events: none;
+}
+
+.circuit-divider::before,
+.circuit-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-secondary) 45%, transparent),
+    color-mix(in srgb, var(--color-secondary) 18%, transparent)
+  );
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-secondary) 28%, transparent);
+}
+
+.circuit-divider::after {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-secondary) 18%, transparent),
+    color-mix(in srgb, var(--color-secondary) 45%, transparent),
+    transparent
+  );
+}
+
+.circuit-divider span {
+  width: 6px;
+  height: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 70%, transparent);
+  background: color-mix(in srgb, var(--color-secondary) 35%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-secondary) 45%, transparent);
+  transform: rotate(45deg);
+}
+
+.circuit-divider span:nth-child(2) {
+  width: 9px;
+  height: 9px;
+  background: color-mix(in srgb, var(--color-secondary) 55%, transparent);
+  animation: circuitNodePulse 3.6s ease-in-out infinite;
+}
+
+@keyframes circuitNodePulse {
+  0%, 100% { box-shadow: 0 0 6px color-mix(in srgb, var(--color-secondary) 35%, transparent); opacity: 0.75; }
+  50% { box-shadow: 0 0 14px color-mix(in srgb, var(--color-secondary) 65%, transparent); opacity: 1; }
+}
+
+/* Portrait: photo only — no rings / rim / glow behind the cutout */
+.home-portrait__rings,
+.home-portrait__glow,
+.home-portrait__frame,
+.home-portrait__rim,
+.home-portrait__scan {
+  display: none !important;
+}
+
+.home-portrait img {
+  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.4)) !important;
+}
+
+.home-portrait:hover img {
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45)) !important;
+}
+
+/* ===== 3D tilt glass cards ===== */
+.tilt-card {
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.18s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+  will-change: transform;
+}
+
+.tilt-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--glint-x, 50%) var(--glint-y, 30%),
+    color-mix(in srgb, #ffffff 18%, transparent),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  mix-blend-mode: soft-light;
+}
+
+.tilt-card.is-tilting::after {
+  opacity: 1;
+}
+
+.home-status__card.tilt-card,
+.home-telemetry__card.tilt-card,
+.home-status__avail.tilt-card,
+.genai-preview.tilt-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-status__card.tilt-card:hover,
+.home-telemetry__card.tilt-card:hover,
+.home-status__avail.tilt-card:hover,
+.genai-preview.tilt-card:hover {
+  border-color: color-mix(in srgb, var(--home-cyan) 48%, transparent);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.22),
+    0 0 0 1px color-mix(in srgb, var(--home-cyan) 18%, transparent),
+    0 0 24px color-mix(in srgb, var(--home-cyan) 16%, transparent);
+}
+
+/* ===== Architecture node detail panel ===== */
+.home-architecture__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.85rem;
+  min-height: 2.4rem;
+}
+
+.home-architecture__heading .home-architecture__label {
+  flex: 0 0 auto;
+}
+
+.home-architecture__panel {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 200px;
+  max-width: 300px;
+  margin-left: auto;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--home-cyan) 28%, transparent);
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--home-glass) 92%, transparent),
+      color-mix(in srgb, var(--home-panel) 88%, transparent)
+    );
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 8%, transparent),
+    0 8px 22px rgba(0, 0, 0, 0.18);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+  opacity: 0.72;
+}
+
+.home-architecture__panel[data-empty="false"] {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--home-cyan) 48%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent),
+    0 0 20px color-mix(in srgb, var(--home-cyan) 18%, transparent),
+    0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+.home-architecture__panel-kicker {
+  display: block;
+  margin-bottom: 0.1rem;
+  color: var(--home-cyan);
+  font-family: var(--home-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home-architecture__panel-title {
+  display: block;
+  color: var(--home-text);
+  font-family: var(--home-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.home-architecture__panel-desc {
+  margin: 0.2rem 0 0;
+  color: var(--home-muted);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+@media (min-width: 1101px) {
+  .home-architecture__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(280px, 32%);
+    max-width: none;
+    margin: 0;
+  }
+
+  .home-architecture__heading {
+    justify-content: center;
+    padding-right: min(300px, 34%);
+  }
+}
+
+.home-architecture__node.is-selected .home-architecture__node-ring,
+.home-architecture__node[aria-pressed="true"] .home-architecture__node-ring {
+  border-color: color-mix(in srgb, var(--home-cyan) 85%, transparent);
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--home-cyan) 35%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--home-cyan) 18%, transparent);
+  transform: scale(1.06);
+}
+
+.home-architecture__node.is-selected,
+.home-architecture__node[aria-pressed="true"] {
+  color: var(--home-text);
+}
+
+/* Soft glass lift for status surfaces */
+.home-status__card,
+.home-telemetry__card,
+.home-status__avail,
+.genai-preview {
+  background: color-mix(in srgb, var(--home-glass) 90%, transparent);
+}
+
+@media (max-width: 900px) {
+  .home-architecture__heading {
+    flex-direction: column;
+    align-items: stretch;
+    padding-right: 0;
+  }
+
+  .home-architecture__panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    max-width: none;
+    width: 100%;
+    margin-left: 0;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circuit-divider span:nth-child(2) {
+    animation: none;
+  }
+
+  .tilt-card {
+    transform: none !important;
+    transition: none;
+  }
+
+  .tilt-card::after {
+    display: none;
+  }
+}

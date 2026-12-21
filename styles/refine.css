@@ -663,12 +663,7 @@ body.light-mode .theme-btn {
 
 .home-portrait:hover img {
   transform: translateY(-6px) scale(1.025);
-  filter: drop-shadow(0 0 20px color-mix(in srgb, var(--home-cyan) 35%, transparent))
-    drop-shadow(0 18px 24px rgba(0, 0, 0, 0.38));
-}
-
-.home-portrait:hover .home-portrait__glow {
-  opacity: 0.85;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.42));
 }
 
 @media (prefers-reduced-motion: reduce) {

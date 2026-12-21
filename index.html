@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="styles/enhanced.css">
     <link rel="stylesheet" href="styles/home.css">
     <link rel="stylesheet" href="styles/refine.css">
+    <link rel="stylesheet" href="styles/cinematic.css">
     <link rel="icon" type="image/png" href="./img/nikhil-cutout.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,10 +87,6 @@
                 </svg>
                 <div class="home-intro">
                     <div class="home-portrait">
-                        <div class="home-portrait__rings" aria-hidden="true">
-                            <span></span><span></span><span></span>
-                        </div>
-                        <div class="home-portrait__glow" aria-hidden="true"></div>
                         <img src="img/nikhil-cutout.png" alt="Nikhil Gotpagar">
                     </div>
                     <div class="home-intro-body">
@@ -237,6 +234,11 @@
             <div class="home-architecture" role="group" aria-label="Illustrative distributed system architecture">
                 <div class="home-architecture__heading">
                     <span class="home-architecture__label">ILLUSTRATIVE SYSTEM FLOW</span>
+                    <div class="home-architecture__panel" id="architecture-panel" data-empty="true" aria-live="polite">
+                        <span class="home-architecture__panel-kicker">SELECT A NODE</span>
+                        <strong class="home-architecture__panel-title">Service detail</strong>
+                        <p class="home-architecture__panel-desc">Click a service to inspect its role in the request path.</p>
+                    </div>
                 </div>
                 <div class="home-architecture__viewport">
                   <div class="home-architecture__canvas">
@@ -384,6 +386,7 @@
         </div>
     </header>
     <main>
+        <div class="circuit-divider" aria-hidden="true"><span></span><span></span><span></span></div>
         <section class="container about" id="about">
             <div class="main-title">
                 <h2>About <span>me</span><span class="bg-text">profile</span></h2>
@@ -572,6 +575,7 @@
             </div>
         </section>
 
+        <div class="circuit-divider" aria-hidden="true"><span></span><span></span><span></span></div>
         <section class="container" id="blogs">
             <div class="blogs-content">
                 <div class="main-title">
@@ -614,6 +618,7 @@
             </div>
         </section>
 
+        <div class="circuit-divider" aria-hidden="true"><span></span><span></span><span></span></div>
         <section class="container contact" id="contact">
             <div class="contact-container">
                 <div class="main-title">

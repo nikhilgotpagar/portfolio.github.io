@@ -13,6 +13,12 @@
         const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
         const progress = maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0;
         if (topNav) topNav.style.setProperty("--scroll-progress", progress.toString());
+        const ambientX = 40 + progress * 35;
+        const ambientY = 24 + Math.sin(progress * Math.PI) * 28;
+        const root = document.documentElement;
+        root.style.setProperty("--ambient-x", `${ambientX.toFixed(1)}%`);
+        root.style.setProperty("--ambient-y", `${ambientY.toFixed(1)}%`);
+        root.style.setProperty("--ambient-strength", (0.35 + progress * 0.55).toFixed(3));
         if (maxScroll > 0 && progress >= 0.995) showVisitThanks();
     }
 
@@ -1526,4 +1532,136 @@
             }
         });
     })();
+
+    // ===== Subtle 3D tilt on glass dashboard cards =====
+    function initTiltCards() {
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        if (reduceMotion || !finePointer) return;
+
+        const cards = document.querySelectorAll(
+            ".home-status__card, .home-telemetry__card, .home-status__avail, .genai-preview"
+        );
+        const maxTilt = 5;
+
+        cards.forEach((card) => {
+            card.classList.add("tilt-card");
+
+            card.addEventListener("pointerenter", () => {
+                card.classList.add("is-tilting");
+            }, { passive: true });
+
+            card.addEventListener("pointermove", (event) => {
+                const rect = card.getBoundingClientRect();
+                const x = (event.clientX - rect.left) / rect.width;
+                const y = (event.clientY - rect.top) / rect.height;
+                const tiltY = (x - 0.5) * maxTilt * 2;
+                const tiltX = (0.5 - y) * maxTilt * 2;
+                card.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+                card.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+                card.style.setProperty("--glint-x", `${(x * 100).toFixed(1)}%`);
+                card.style.setProperty("--glint-y", `${(y * 100).toFixed(1)}%`);
+            }, { passive: true });
+
+            card.addEventListener("pointerleave", () => {
+                card.classList.remove("is-tilting");
+                card.style.setProperty("--tilt-x", "0deg");
+                card.style.setProperty("--tilt-y", "0deg");
+            }, { passive: true });
+        });
+    }
+    initTiltCards();
+
+    // ===== Architecture node detail panel =====
+    function initArchitecturePanel() {
+        const architecture = document.querySelector(".home-architecture");
+        const panel = document.getElementById("architecture-panel");
+        if (!architecture || !panel) return;
+
+        const titleEl = panel.querySelector(".home-architecture__panel-title");
+        const descEl = panel.querySelector(".home-architecture__panel-desc");
+        const kickerEl = panel.querySelector(".home-architecture__panel-kicker");
+        const nodes = [...architecture.querySelectorAll(".home-architecture__node[data-system]")];
+        const details = {
+            client: {
+                kicker: "ENTRY",
+                title: "Client · Web / Mobile",
+                desc: "User requests enter the path from browsers and mobile apps.",
+            },
+            edge: {
+                kicker: "EDGE",
+                title: "CloudFront · CDN / WAF",
+                desc: "Global edge delivery with caching and web application firewall protection.",
+            },
+            api: {
+                kicker: "GATEWAY",
+                title: "API · REST / GraphQL",
+                desc: "Spring Boot APIs behind ALB handle auth, routing, and contract versioning.",
+            },
+            ecs: {
+                kicker: "COMPUTE",
+                title: "ECS · Fargate",
+                desc: "Containerized microservices for credit-card and payment workloads.",
+            },
+            redis: {
+                kicker: "CACHE",
+                title: "Redis · Low-latency cache",
+                desc: "Hot-path cache for session and read-heavy lookups under tight SLAs.",
+            },
+            kafka: {
+                kicker: "STREAM",
+                title: "Kafka · Event streaming",
+                desc: "Async event bus for consumers processing transactions and side effects.",
+            },
+            db: {
+                kicker: "STORE",
+                title: "Aurora · DynamoDB",
+                desc: "Transactional persistence plus durable key-value storage for scale.",
+            },
+        };
+
+        function selectNode(node) {
+            const system = node.dataset.system;
+            const detail = details[system];
+            if (!detail) return;
+
+            nodes.forEach((item) => {
+                const active = item === node;
+                item.classList.toggle("is-selected", active);
+                item.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+
+            kickerEl.textContent = detail.kicker;
+            titleEl.textContent = detail.title;
+            descEl.textContent = detail.desc;
+            panel.dataset.empty = "false";
+        }
+
+        function clearSelection() {
+            nodes.forEach((item) => {
+                item.classList.remove("is-selected");
+                item.setAttribute("aria-pressed", "false");
+            });
+            kickerEl.textContent = "SELECT A NODE";
+            titleEl.textContent = "Service detail";
+            descEl.textContent = "Click a service to inspect its role in the request path.";
+            panel.dataset.empty = "true";
+        }
+
+        nodes.forEach((node) => {
+            node.setAttribute("aria-pressed", "false");
+            node.addEventListener("click", () => {
+                if (node.classList.contains("is-selected")) {
+                    clearSelection();
+                    return;
+                }
+                selectNode(node);
+            });
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && panel.dataset.empty === "false") clearSelection();
+        });
+    }
+    initArchitecturePanel();
 })();
