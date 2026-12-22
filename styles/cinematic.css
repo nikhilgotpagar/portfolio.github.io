@@ -670,6 +670,8 @@ body.gaming-mode .home-globe__glow {
 @media (min-width: 1101px) {
   .home-dash > .home-live-row > .home-live-logs {
     top: 3rem;
+    left: calc(100% + 2rem);
+    transform: none;
     margin-top: 0;
     max-height: calc(100% - 3rem);
     overflow: hidden;
