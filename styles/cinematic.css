@@ -171,7 +171,7 @@ body.light-mode::before {
 
 .home-architecture__panel {
   position: absolute;
-  top: 0;
+  top: 1.5rem;
   right: -2.5rem;
   z-index: 4;
   width: 16.5rem;
@@ -485,7 +485,7 @@ body.light-mode::before {
 }
 
 .home-architecture__node--db {
-  top: 122px !important;
+  top: 104px !important;
 }
 
 .home-architecture__consumers {
@@ -532,9 +532,12 @@ body.light-mode::before {
     height: 168px !important;
   }
 
-  .home-architecture__node[data-system="redis"],
-  .home-architecture__node--db {
+  .home-architecture__node[data-system="redis"] {
     top: 98px !important;
+  }
+
+  .home-architecture__node--db {
+    top: 84px !important;
   }
 
   .home-architecture__consumers {
@@ -660,5 +663,15 @@ body.gaming-mode .home-globe__glow {
 
   .tilt-card::after {
     display: none;
+  }
+}
+
+/* Keep the log heading clear of the database node on desktop. */
+@media (min-width: 1101px) {
+  .home-dash > .home-live-row > .home-live-logs {
+    top: 3rem;
+    margin-top: 0;
+    max-height: calc(100% - 3rem);
+    overflow: hidden;
   }
 }
