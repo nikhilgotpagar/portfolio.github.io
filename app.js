@@ -1752,3 +1752,95 @@
     }
     initArchitecturePanel();
 })();
+
+
+/* Keep the illustrated paths attached to the visible node rings. */
+function alignArchitectureRoutes() {
+    const canvas = document.querySelector('.home-architecture__canvas');
+    const svg = canvas && canvas.querySelector('.home-architecture__routes');
+    if (!svg) return;
+
+    const ring = (name) => canvas.querySelector(
+        `[data-system="${name}"] .home-architecture__node-ring`
+    );
+    const bounds = (element) => {
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        return {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2,
+            radius: Math.min(rect.width, rect.height) / 2
+        };
+    };
+    const update = () => {
+        const matrix = svg.getScreenCTM();
+        if (!matrix) return;
+        const inverse = matrix.inverse();
+        const point = (x, y) => {
+            const p = new DOMPoint(x, y).matrixTransform(inverse);
+            return `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+        };
+        const connect = (id, from, to, bend = 0, targetLeft = false) => {
+            const path = svg.querySelector(`#${id}`);
+            if (!path || !from || !to) return;
+            const dx = to.x - from.x;
+            const dy = to.y - from.y;
+            const distance = Math.hypot(dx, dy);
+            if (!distance) return;
+            const ux = dx / distance;
+            const uy = dy / distance;
+            const start = { x: from.x + ux * from.radius, y: from.y + uy * from.radius };
+            const end = targetLeft
+                ? { x: to.x - to.radius, y: to.y }
+                : { x: to.x - ux * to.radius, y: to.y - uy * to.radius };
+            const vx = end.x - start.x;
+            const vy = end.y - start.y;
+            const length = Math.hypot(vx, vy) || 1;
+            const offsetX = -vy / length * bend;
+            const offsetY = vx / length * bend;
+            path.setAttribute('d', `M${point(start.x, start.y)} C` +
+                `${point(start.x + vx / 3 + offsetX, start.y + vy / 3 + offsetY)} ` +
+                `${point(start.x + vx * 2 / 3 + offsetX, start.y + vy * 2 / 3 + offsetY)} ` +
+                point(end.x, end.y));
+        };
+        const nodes = Object.fromEntries(
+            ['client', 'edge', 'api', 'ecs', 'redis', 'kafka', 'db']
+                .map((name) => [name, bounds(ring(name))])
+        );
+        connect('architecture-route-1', nodes.client, nodes.edge, -10);
+        connect('architecture-route-2', nodes.edge, nodes.api, 10);
+        connect('architecture-route-3', nodes.api, nodes.ecs, -10);
+        connect('architecture-route-4', nodes.ecs, nodes.kafka, -10);
+        connect('architecture-route-redis', nodes.ecs, nodes.redis);
+        connect('architecture-route-db', nodes.ecs, nodes.db, 10);
+        canvas.querySelectorAll('.home-architecture__consumer').forEach((consumer, index) => {
+            const rect = consumer.getBoundingClientRect();
+            const target = { x: rect.left, y: rect.top + rect.height / 2, radius: 0 };
+            connect(`architecture-route-kafka-consumer-${['a', 'b', 'c'][index]}`,
+                nodes.kafka, target, 0, true);
+        });
+    };
+
+    let frame;
+    const schedule = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(update);
+    };
+    if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(schedule);
+        observer.observe(canvas);
+        canvas.querySelectorAll('.home-architecture__node-ring, .home-architecture__consumers')
+            .forEach((element) => observer.observe(element));
+    }
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+    if (document.fonts) document.fonts.ready.then(schedule);
+    schedule();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', alignArchitectureRoutes);
+} else {
+    alignArchitectureRoutes();
+}
