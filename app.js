@@ -207,23 +207,23 @@
         const preview = document.querySelector(".genai-preview");
         const prompt = document.querySelector(".genai-preview__prompt");
         const answer = document.querySelector(".genai-preview__answer");
-        if (!preview || !prompt || !answer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!preview || !prompt || !answer) return;
 
         const examples = [
             {
-                prompt: "How did you bring a critical service under a 120 ms p95 SLA?",
+                prompt: "How did you meet a 120 ms p95 latency target?",
                 answer: "At JPMorganChase, I redesigned the request path and replaced three AWS calls with one call to the mainframe system of record, cutting p95 latency from ~250 ms to ~120 ms (52%).",
             },
             {
-                prompt: "How did you migrate services to AWS while improving resilience?",
+                prompt: "How did you balance scalability and resilience during the AWS migration?",
                 answer: "I migrated Spring Boot services to ECS Fargate with Terraform, elastic scaling, multi-region deployment, and blue-green releases—balancing capacity, availability, and low-disruption rollouts.",
             },
             {
-                prompt: "What did Kafka enable in your distributed systems?",
+                prompt: "How did event-driven design support millions of daily events?",
                 answer: "I performance-tuned a Kafka event-driven system processing millions of events daily. It decoupled distributed services and enabled asynchronous, high-throughput processing.",
             },
             {
-                prompt: "How did you make LLM document extraction reliable for finance?",
+                prompt: "How did you validate LLM extraction for financial workflows?",
                 answer: "I combined configurable prompts with business rules and JSON Schema validation in a FastAPI, Docling, and Azure OpenAI pipeline, reaching 97% extraction accuracy and daily operations adoption.",
             },
             {
@@ -231,7 +231,7 @@
                 answer: "I used component, integration, and load tests with Hoverfly, AWS Simulator, Cucumber, JMeter, and BlazeMeter, paired with production observability and blue-green deployments to reduce release risk.",
             },
             {
-                prompt: "How do you drive technical decisions across teams?",
+                prompt: "How did you evaluate architectural trade-offs across teams?",
                 answer: "In cross-team design reviews, I evaluated implementation approaches and integration patterns, then drove decisions that improved distributed-service scalability and maintainability.",
             },
             {
@@ -244,45 +244,19 @@
             },
         ];
 
-        function typeText(element, text, speed, onComplete) {
-            const characters = Array.from(text);
-            const batchSize = 3;
-            let index = 0;
-            element.textContent = "";
-            element.classList.add("is-generating");
-
-            function typeNext() {
-                index = Math.min(index + batchSize, characters.length);
-                element.textContent = characters.slice(0, index).join("");
-                if (index < characters.length) {
-                    window.setTimeout(typeNext, speed * batchSize);
-                } else {
-                    element.classList.remove("is-generating");
-                    onComplete();
-                }
-            }
-
-            typeNext();
-        }
-
         let exampleIndex = 0;
-        function playExample() {
+        function showExample() {
             const example = examples[exampleIndex];
-            preview.classList.add("is-transitioning");
-            window.setTimeout(() => {
-                prompt.textContent = "";
-                answer.textContent = "";
-                preview.classList.remove("is-transitioning");
-                typeText(prompt, example.prompt, 24, () => {
-                    typeText(answer, example.answer, 18, () => {
-                        exampleIndex = (exampleIndex + 1) % examples.length;
-                        window.setTimeout(playExample, 4200);
-                    });
-                });
-            }, 300);
+            prompt.textContent = example.prompt;
+            answer.textContent = example.answer;
+            exampleIndex = (exampleIndex + 1) % examples.length;
         }
-
-        window.setTimeout(playExample, 800);
+        showExample();
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            window.setInterval(() => {
+                if (!document.hidden) showExample();
+            }, 9000);
+        }
     }
 
     initGenAiPreview();
