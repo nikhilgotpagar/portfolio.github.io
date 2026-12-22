@@ -1,8 +1,9 @@
 /* Portfolio presentation layer */
-:root {
-  --studio-red: #ff5964;
-  --studio-line: rgba(255, 91, 103, .26);
-  --studio-glass: rgba(19, 18, 25, .72);
+body {
+  --studio-accent: var(--color-secondary);
+  --studio-line: color-mix(in srgb, var(--color-secondary) 26%, transparent);
+  --studio-glass: color-mix(in srgb, var(--color-grey-5) 76%, transparent);
+  --studio-tint: color-mix(in srgb, var(--color-secondary) 12%, var(--color-grey-5));
 }
 body:not(.light-mode) .home-cyber {
   background-color: #09090e;
@@ -15,7 +16,7 @@ body:not(.light-mode) .home-cyber {
   height: 13rem;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at 38% 42%, rgba(255, 55, 69, .22), transparent 70%);
+  background: radial-gradient(ellipse at 38% 42%, color-mix(in srgb, var(--color-secondary) 22%, transparent), transparent 70%);
   filter: blur(15px);
 }
 .home-name { animation: studioHeadlineIn .85s cubic-bezier(.2,.7,.2,1) both; }
@@ -28,7 +29,7 @@ body:not(.light-mode) .home-cyber {
   height: 28% !important;
   top: 8% !important;
   width: 32% !important;
-  background: linear-gradient(105deg, transparent 20%, rgba(255, 75, 90, .045) 50%, transparent 80%) !important;
+  background: linear-gradient(105deg, transparent 20%, color-mix(in srgb, var(--studio-accent) 5%, transparent) 50%, transparent 80%) !important;
   box-shadow: none !important;
   animation: studioSweep 24s ease-in-out infinite !important;
 }
@@ -46,10 +47,10 @@ body:not(.light-mode) .home-cyber {
 @keyframes studioOrbitC { from { transform: rotate(68deg) rotateY(20deg); } to { transform: rotate(428deg) rotateY(20deg); } }
 @keyframes studioOrbitD { from { transform: rotate(-58deg) rotateY(24deg); } to { transform: rotate(302deg) rotateY(24deg); } }
 .home-globe__glow {
-  background: radial-gradient(ellipse at 40% 35%, rgba(255, 70, 85, .22), transparent 64%), radial-gradient(ellipse at 66% 68%, rgba(68, 143, 255, .12), transparent 68%) !important;
+  background: radial-gradient(ellipse at 40% 35%, color-mix(in srgb, var(--studio-accent) 22%, transparent), transparent 64%), radial-gradient(ellipse at 66% 68%, color-mix(in srgb, var(--studio-accent) 12%, transparent), transparent 68%) !important;
 }
 .home-architecture__panel {
-  background: linear-gradient(145deg, rgba(50, 35, 43, .82), rgba(18, 19, 28, .78)) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--studio-tint) 82%, transparent), var(--studio-glass)) !important;
   border: 1px solid var(--studio-line) !important;
   border-radius: 14px !important;
   box-shadow: inset 0 1px rgba(255,255,255,.08), 0 10px 28px rgba(0,0,0,.18) !important;
@@ -58,12 +59,12 @@ body:not(.light-mode) .home-cyber {
 .home-architecture__packets circle { filter: drop-shadow(0 0 4px currentColor) !important; }
 .home-architecture__node.is-selected .home-architecture__node-ring,
 .home-architecture__node.is-connected .home-architecture__node-ring {
-  box-shadow: 0 0 18px rgba(255, 89, 100, .32), inset 0 0 8px rgba(255, 89, 100, .12) !important;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--studio-accent) 32%, transparent), inset 0 0 8px color-mix(in srgb, var(--studio-accent) 12%, transparent) !important;
 }
 .about .left-about, .about .about-item, .about .core-skill,
 .about .tech-category, .about .cert-chip, .contact .left-contact,
 .contact .right-contact, .timeline .timeline-item {
-  background: linear-gradient(145deg, rgba(45, 32, 40, .68), var(--studio-glass)) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--studio-tint) 68%, transparent), var(--studio-glass)) !important;
   border: 1px solid var(--studio-line) !important;
   border-radius: 16px !important;
   box-shadow: inset 0 1px rgba(255,255,255,.06), 0 12px 32px rgba(0,0,0,.15);
@@ -73,8 +74,8 @@ body:not(.light-mode) .home-cyber {
 .about .left-about:hover, .about .about-item:hover, .about .core-skill:hover,
 .about .tech-category:hover, .about .cert-chip:hover, .contact .left-contact:hover,
 .contact .right-contact:hover, .timeline .timeline-item:hover {
-  border-color: rgba(255, 89, 100, .55) !important;
-  box-shadow: inset 0 1px rgba(255,255,255,.09), 0 0 24px rgba(255, 65, 82, .12);
+  border-color: color-mix(in srgb, var(--studio-accent) 55%, transparent) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.09), 0 0 24px color-mix(in srgb, var(--studio-accent) 12%, transparent);
 }
 .about .left-about, .contact .left-contact, .contact .right-contact { padding: clamp(1.25rem, 3vw, 2rem); }
 .timeline {
@@ -93,8 +94,8 @@ body:not(.light-mode) .home-cyber {
   bottom: 1rem;
   left: .9rem;
   width: 1px;
-  background: linear-gradient(transparent, var(--studio-red) 8%, rgba(255,89,100,.4) 90%, transparent);
-  box-shadow: 0 0 12px rgba(255,89,100,.35);
+  background: linear-gradient(transparent, var(--studio-accent) 8%, color-mix(in srgb, var(--studio-accent) 40%, transparent) 90%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--studio-accent) 35%, transparent);
 }
 .timeline .timeline-item {
   position: relative;
@@ -107,12 +108,12 @@ body:not(.light-mode) .home-cyber {
   top: 1.4rem !important;
   width: 1.8rem !important;
   height: 1.8rem !important;
-  border: 1px solid var(--studio-red) !important;
-  background: #23131b !important;
-  color: #ff8790 !important;
-  box-shadow: 0 0 15px rgba(255, 89, 100, .45);
+  border: 1px solid var(--studio-accent) !important;
+  background: var(--studio-tint) !important;
+  color: var(--studio-accent) !important;
+  box-shadow: 0 0 15px color-mix(in srgb, var(--studio-accent) 45%, transparent);
 }
-.timeline .tl-duration { color: #ff9098 !important; }
+.timeline .tl-duration { color: var(--studio-accent) !important; }
 .timeline .timeline-item h5 { font-size: clamp(1.2rem, 2.3vw, 1.65rem); }
 .timeline .timeline-item p.timeline-desc { margin: .35rem 0 0; }
 .timeline-metrics { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.15rem; }
@@ -123,16 +124,16 @@ body:not(.light-mode) .home-cyber {
   min-width: 115px;
   padding: .75rem 1rem;
   border: 1px solid var(--studio-line);
-  background: rgba(255, 89, 100, .045);
+  background: color-mix(in srgb, var(--studio-accent) 5%, transparent);
   border-radius: 10px;
 }
-.timeline-metric strong { color: #ff8790; font-size: 1.5rem; line-height: 1.1; }
+.timeline-metric strong { color: var(--studio-accent); font-size: 1.5rem; line-height: 1.1; }
 .timeline-metric span { color: var(--color-grey-1, #b8b8c4); font-size: .78rem; }
 .prompt-controls { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0; }
 .prompt-controls button {
   border: 1px solid var(--studio-line);
   color: inherit;
-  background: rgba(255, 89, 100, .05);
+  background: color-mix(in srgb, var(--studio-accent) 5%, transparent);
   padding: .3rem .65rem;
   border-radius: 20px;
   font: inherit;
@@ -140,8 +141,8 @@ body:not(.light-mode) .home-cyber {
   cursor: pointer;
 }
 .prompt-controls button[aria-pressed="true"], .prompt-controls button:hover {
-  border-color: var(--studio-red);
-  background: rgba(255, 89, 100, .16);
+  border-color: var(--studio-accent);
+  background: color-mix(in srgb, var(--studio-accent) 16%, transparent);
 }
 body.light-mode .about .left-about, body.light-mode .about .about-item,
 body.light-mode .about .core-skill, body.light-mode .about .tech-category,
@@ -149,7 +150,7 @@ body.light-mode .about .cert-chip, body.light-mode .contact .left-contact,
 body.light-mode .contact .right-contact, body.light-mode .timeline .timeline-item {
   background: rgba(255,255,255,.86) !important;
 }
-body.light-mode .timeline-metric strong, body.light-mode .timeline .tl-duration { color: #a3293b !important; }
+body.light-mode .timeline-metric strong, body.light-mode .timeline .tl-duration { color: var(--color-secondary) !important; }
 @media (max-width: 600px) {
   .timeline { padding-left: 2rem; }
   .timeline::before { left: .6rem; }
@@ -159,4 +160,13 @@ body.light-mode .timeline-metric strong, body.light-mode .timeline .tl-duration 
   .home-name, .home-sweep, .home-perspective-grid, .home-globe__orbit { animation: none !important; }
   .home-sweep { opacity: 0 !important; }
 }
-body:not(.light-mode) .home-name span { color: #ff737e; }
+body .home-name span { color: var(--color-secondary); }
+
+/* Keep the globe glow consistent with the selected theme as well. */
+body .home-cyber .home-globe .home-globe__glow {
+  background: radial-gradient(ellipse at 40% 35%, color-mix(in srgb, var(--studio-accent) 22%, transparent), transparent 64%),
+    radial-gradient(ellipse at 66% 68%, color-mix(in srgb, var(--studio-accent) 12%, transparent), transparent 68%) !important;
+}
+body.light-mode .home-cyber .home-architecture__panel {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--color-secondary) 7%, white), #fff) !important;
+}
