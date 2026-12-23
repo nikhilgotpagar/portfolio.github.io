@@ -245,17 +245,79 @@
         ];
 
         let exampleIndex = 0;
-        function showExample() {
-            const example = examples[exampleIndex];
-            prompt.textContent = example.prompt;
-            answer.textContent = example.answer;
-            exampleIndex = (exampleIndex + 1) % examples.length;
+        let sequenceTimer = null;
+        let typingTimer = null;
+        const thinking = answer.parentElement.querySelector(".genai-preview__thinking");
+
+        function clearSequence() {
+            if (sequenceTimer !== null) {
+                window.clearTimeout(sequenceTimer);
+                sequenceTimer = null;
+            }
+            if (typingTimer !== null) {
+                window.clearInterval(typingTimer);
+                typingTimer = null;
+            }
         }
-        showExample();
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+
+        function typeText(element, text, done, baseDelay = 18) {
+            let index = 0;
+            element.textContent = "";
+            element.classList.add("is-typing");
+
+            typingTimer = window.setInterval(() => {
+                index += 1;
+                element.textContent = text.slice(0, index);
+
+                if (index >= text.length) {
+                    window.clearInterval(typingTimer);
+                    typingTimer = null;
+                    element.classList.remove("is-typing");
+                    if (done) done();
+                }
+            }, baseDelay);
+        }
+
+        function showExample() {
+            clearSequence();
+            const example = examples[exampleIndex];
+            exampleIndex = (exampleIndex + 1) % examples.length;
+
+            prompt.classList.remove("is-typing");
+            answer.classList.remove("is-typing");
+            prompt.textContent = "";
+            answer.textContent = "";
+            if (thinking) thinking.hidden = true;
+            preview.classList.add("is-transitioning");
+
+            window.requestAnimationFrame(() => {
+                preview.classList.remove("is-transitioning");
+                typeText(prompt, example.prompt, () => {
+                    if (thinking) thinking.hidden = false;
+
+                    sequenceTimer = window.setTimeout(() => {
+                        if (thinking) thinking.hidden = true;
+                        typeText(answer, example.answer, () => {
+                            sequenceTimer = window.setTimeout(showExample, 4000);
+                        }, 10);
+                    }, 350);
+                }, 16);
+            });
+        }
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            prompt.textContent = examples[0].prompt;
+            answer.textContent = examples[0].answer;
+            let staticIndex = 1;
             window.setInterval(() => {
-                if (!document.hidden) showExample();
-            }, 9000);
+                if (!document.hidden) {
+                    prompt.textContent = examples[staticIndex].prompt;
+                    answer.textContent = examples[staticIndex].answer;
+                    staticIndex = (staticIndex + 1) % examples.length;
+                }
+            }, 4000);
+        } else {
+            showExample();
         }
     }
 
